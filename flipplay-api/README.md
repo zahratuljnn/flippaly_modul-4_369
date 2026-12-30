@@ -1,66 +1,85 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FlipPlay
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi katalog Anime & Manga: REST API Laravel dengan autentikasi JWT, role `user`/`creator`,
+upload cover, dan frontend JavaScript murni.
 
-## About Laravel
+## Teknologi
+Laravel 12, PHP 8.2+, MySQL, JWT (`tymon/jwt-auth`), HTML/CSS/JavaScript, Vite.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Instalasi
+Butuh PHP 8.2+, Composer, Node.js 20.11+, dan MySQL.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Backend (dari root project)
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan jwt:secret
+# buat database bernama flipplay, sesuaikan DB_* di .env
+php artisan migrate --seed
+php artisan db:seed --class=CreatorSeeder
+php artisan storage:link
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Frontend
+```bash
+cd frontend
+npm install
+cp .env.example .env
+```
 
-## Learning Laravel
+## Menjalankan
+Buka dua terminal:
+```bash
+php artisan serve                 # backend  -> http://localhost:8000
+cd frontend && npm run dev        # frontend -> http://localhost:5173
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Akun demo
+| Role | Email | Password |
+|---|---|---|
+| creator | creator@flipplay.test | password123 |
+| user | daftar lewat halaman Register | bebas (min. 8) |
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Environment variable
+| File | Variabel | Fungsi |
+|---|---|---|
+| `.env` | `APP_URL` | Dasar URL file upload |
+| `.env` | `JWT_SECRET` | Kunci tanda tangan token |
+| `.env` | `CORS_ALLOWED_ORIGINS` | Alamat frontend yang diizinkan |
+| `frontend/.env` | `VITE_API_BASE_URL` | Base URL API |
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Struktur folder
+| Folder | Isi |
+|---|---|
+| `app/Http` | Controller, Middleware, Request (validasi), Resource |
+| `routes/api.php` | Daftar endpoint |
+| `database` | Migration dan seeder |
+| `frontend` | Halaman HTML dan `src/` (JavaScript, CSS) |
+| `postman` | Postman Collection |
 
-## Laravel Sponsors
+## Dokumentasi endpoint
+Base URL: `http://localhost:8000/api`. Auth "Ya" berarti wajib header `Authorization: Bearer <token>`.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+| Method | Endpoint | Auth | Role | Deskripsi |
+|---|---|---|---|---|
+| POST | `/register` | Tidak | Semua | Daftar akun |
+| POST | `/login` | Tidak | Semua | Login, mengembalikan token JWT |
+| GET | `/me` | Ya | user, creator | Profil pengguna aktif |
+| POST | `/logout` | Ya | user, creator | Mematikan token |
+| GET | `/media` | Tidak | Semua | Katalog (`search`, `type`, `aura`, `per_page`) |
+| GET | `/media/{id}` | Tidak | Semua | Detail media |
+| GET | `/creator/media` | Ya | creator | Daftar konten di Creator Studio |
+| POST | `/creator/media` | Ya | creator | Tambah konten (multipart, `thumbnail` opsional) |
+| GET | `/creator/media/{id}` | Ya | creator | Detail konten |
+| PUT/PATCH | `/creator/media/{id}` | Ya | creator | Ubah konten (dengan file: POST + `_method=PATCH`) |
+| DELETE | `/creator/media/{id}` | Ya | creator | Hapus konten |
+| GET | `/users` | Ya | user, creator | Daftar pengguna |
+| POST | `/users` | Ya | user, creator | Buat pengguna |
+| GET | `/users/{id}` | Ya | user, creator | Detail pengguna dan koleksi |
+| GET | `/users/{id}/collection` | Ya | user, creator | Lihat koleksi |
+| POST | `/users/{id}/collection` | Ya | user, creator | Tambah media ke koleksi (`media_id`) |
+| DELETE | `/users/{id}/collection/{mediaId}` | Ya | user, creator | Hapus media dari koleksi |
 
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Status error: `401` belum login / token tidak berlaku, `403` role tidak sesuai,
+`404` data tidak ada, `409` sudah ada di koleksi, `422` validasi gagal.

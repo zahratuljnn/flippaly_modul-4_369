@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katalog - FlipPlay</title>
+  <link rel="stylesheet" href="/src/style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <header>
+    <a class="logo" href="/">FlipPlay</a>
+    <nav id="nav"></nav>
+  </header>
+  <main>
+    <h1>Katalog FlipPlay</h1>
+    <p class="subtitle">Temukan Anime &amp; Manga Favoritmu</p>
+    <form id="search-form">
+      <input name="search" placeholder="Cari judul...">
+      <select name="type">
+        <option value="">Semua tipe</option>
+        <option>Anime</option>
+        <option>Manga</option>
+      </select>
+      <button type="submit">Cari</button>
+    </form>
+    <div class="chips">
+      <button type="button" class="chip active" data-filter="all">Semua</button>
+      <button type="button" class="chip" data-filter="anime">Anime</button>
+      <button type="button" class="chip" data-filter="manga">Manga</button>
+      <button type="button" class="chip" data-filter="movie">Movie</button>
+      <button type="button" class="chip" data-filter="series">Series</button>
+      <button type="button" class="chip" data-filter="popular">Populer</button>
+      <button type="button" class="chip" data-filter="latest">Terbaru</button>
+    </div>
+    <p id="status" class="message" hidden></p>
+    <section id="media-list" class="grid"></section>
+    <hr>
+    <button id="test-protected" type="button">Tes akses protected route (GET /me)</button>
+    <p id="protected-result" class="message" hidden></p>
+  </main>
+  <script type="module" src="/src/pages/catalog.js"></script>
+</body>
+</html>

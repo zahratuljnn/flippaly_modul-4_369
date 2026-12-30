@@ -1,42 +1,195 @@
 {
   "info": {
     "name": "FlipPlay API",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Jalankan folder berurutan dari atas. Pilih file gambar di field thumbnail sebelum upload."
   },
   "variable": [
     {
       "key": "base_url",
-      "value": "http://127.0.0.1:8000/api"
+      "value": "http://localhost:8000/api"
+    },
+    {
+      "key": "user_token",
+      "value": ""
+    },
+    {
+      "key": "creator_token",
+      "value": ""
+    },
+    {
+      "key": "media_id",
+      "value": "1"
+    },
+    {
+      "key": "user_id",
+      "value": "1"
     }
   ],
   "item": [
     {
-      "name": "1. Media CRUD - Happy path",
+      "name": "1. Auth",
       "item": [
         {
-          "name": "GET semua media (200)",
+          "name": "Register user (201)",
           "request": {
-            "method": "GET",
+            "method": "POST",
             "header": [
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{base_url}}/media",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "media"
-              ]
+            "url": "{{base_url}}/register",
+            "description": "Kalau sudah pernah dijalankan akan 422 (email dipakai).",
+            "auth": {
+              "type": "noauth"
             },
-            "description": ""
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo User\",\n  \"email\": \"demo@flipplay.test\",\n  \"password\": \"password123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('user_id', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register kosong (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/register",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
           }
         },
         {
-          "name": "GET pencarian judul 'frieren' (200)",
+          "name": "Login user (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/login",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@flipplay.test\",\n  \"password\": \"password123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) pm.collectionVariables.set('user_token', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login creator (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/login",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"creator@flipplay.test\",\n  \"password\": \"password123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) pm.collectionVariables.set('creator_token', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login password salah (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/login",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"creator@flipplay.test\",\n  \"password\": \"salah123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Profil saya (200)",
           "request": {
             "method": "GET",
             "header": [
@@ -45,105 +198,274 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{base_url}}/media?search=frieren",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "media"
-              ],
-              "query": [
+            "url": "{{base_url}}/me",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
                 {
-                  "key": "search",
-                  "value": "frieren"
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Katalog (public)",
+      "item": [
+        {
+          "name": "Daftar media (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/media",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Cari judul (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/media?search=frieren",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Filter tipe (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/media?type=manga",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Filter aura (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/media?aura=binge-mode",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Detail media (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/media/1",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Media tidak ada (404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/media/999999",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Creator Studio",
+      "item": [
+        {
+          "name": "Tanpa token (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Role user (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Daftar (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tambah + upload (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
                 }
               ]
             },
-            "description": ""
-          }
-        },
-        {
-          "name": "GET filter type=manga (200)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/media?type=manga",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "media"
-              ],
-              "query": [
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "type": "text",
+                  "value": "Vinland Saga"
+                },
                 {
                   "key": "type",
-                  "value": "manga"
-                }
-              ]
-            },
-            "description": ""
-          }
-        },
-        {
-          "name": "GET aura=binge-mode (200)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/media?aura=binge-mode",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "media"
-              ],
-              "query": [
+                  "type": "text",
+                  "value": "Manga"
+                },
                 {
-                  "key": "aura",
-                  "value": "binge-mode"
+                  "key": "score",
+                  "type": "text",
+                  "value": "9.0"
+                },
+                {
+                  "key": "genres[]",
+                  "type": "text",
+                  "value": "Action"
+                },
+                {
+                  "key": "genres[]",
+                  "type": "text",
+                  "value": "Drama"
+                },
+                {
+                  "key": "length",
+                  "type": "text",
+                  "value": "219"
+                },
+                {
+                  "key": "thumbnail",
+                  "type": "file",
+                  "src": []
                 }
               ]
-            },
-            "description": ""
-          }
-        },
-        {
-          "name": "GET detail media + pengguna (200)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('media_id', pm.response.json().data.id);"
+                ]
               }
-            ],
-            "url": {
-              "raw": "{{base_url}}/media/1",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "media",
-                "1"
-              ]
-            },
-            "description": ""
-          }
+            }
+          ]
         },
         {
-          "name": "POST tambah media (201)",
+          "name": "Validasi kosong (422)",
           "request": {
             "method": "POST",
             "header": [
@@ -156,65 +478,94 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{base_url}}/media",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "media"
+            "url": "{{base_url}}/creator/media",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
               ]
             },
-            "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Vinland Saga\",\n  \"type\": \"Manga\",\n  \"score\": 9.0,\n  \"genres\": [\n    \"Action\",\n    \"Adventure\",\n    \"Drama\"\n  ],\n  \"length\": 219\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
+              "raw": "{}"
             }
           }
         },
         {
-          "name": "PATCH ubah skor (200)",
+          "name": "Detail (200)",
           "request": {
-            "method": "PATCH",
+            "method": "GET",
             "header": [
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{base_url}}/media/8",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "media",
-                "8"
-              ]
-            },
+            "url": "{{base_url}}/creator/media/{{media_id}}",
             "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"score\": 9.2\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
                 }
-              }
+              ]
             }
           }
         },
         {
-          "name": "DELETE hapus media (200)",
+          "name": "Update + file (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media/{{media_id}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "type": "text",
+                  "value": "PATCH"
+                },
+                {
+                  "key": "score",
+                  "type": "text",
+                  "value": "9.5"
+                },
+                {
+                  "key": "thumbnail",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Hapus (200)",
           "request": {
             "method": "DELETE",
             "header": [
@@ -223,166 +574,27 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{base_url}}/media/8",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "media",
-                "8"
+            "url": "{{base_url}}/creator/media/{{media_id}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
               ]
-            },
-            "description": ""
+            }
           }
         }
       ]
     },
     {
-      "name": "2. Media - Failure path",
+      "name": "4. Pengguna & Koleksi",
       "item": [
         {
-          "name": "POST judul kosong (422)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/media",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "media"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"\",\n  \"type\": \"Manga\",\n  \"score\": 9.0,\n  \"genres\": [\n    \"Action\",\n    \"Adventure\",\n    \"Drama\"\n  ],\n  \"length\": 219\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "POST judul duplikat (422)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/media",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "media"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Berserk\",\n  \"type\": \"Manga\",\n  \"score\": 9.0,\n  \"genres\": [\n    \"Action\",\n    \"Adventure\",\n    \"Drama\"\n  ],\n  \"length\": 219\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "POST type salah (422)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/media",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "media"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"X\",\n  \"type\": \"Novel\",\n  \"score\": 9.0,\n  \"genres\": [\n    \"Action\",\n    \"Adventure\",\n    \"Drama\"\n  ],\n  \"length\": 219\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "POST skor > 10 (422)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/media",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "media"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Y\",\n  \"type\": \"Manga\",\n  \"score\": 11,\n  \"genres\": [\n    \"Action\",\n    \"Adventure\",\n    \"Drama\"\n  ],\n  \"length\": 219\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "GET ID tidak ada (404)",
+          "name": "Daftar pengguna (200)",
           "request": {
             "method": "GET",
             "header": [
@@ -391,23 +603,48 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{base_url}}/media/999",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "media",
-                "999"
+            "url": "{{base_url}}/users",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
               ]
-            },
-            "description": ""
+            }
           }
         },
         {
-          "name": "PATCH ID tidak ada (404)",
+          "name": "Detail pengguna (200)",
           "request": {
-            "method": "PATCH",
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/users/{{user_id}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buat pengguna (201)",
+          "request": {
+            "method": "POST",
             "header": [
               {
                 "key": "Accept",
@@ -418,30 +655,82 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{base_url}}/media/999",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "media",
-                "999"
+            "url": "{{base_url}}/users",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
               ]
             },
-            "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"score\": 5\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
+              "raw": "{\n  \"name\": \"Rani\",\n  \"email\": \"rani@flipplay.test\"\n}"
             }
           }
         },
         {
-          "name": "DELETE ID tidak ada (404)",
+          "name": "Lihat koleksi (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/users/{{user_id}}/collection",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tambah ke koleksi (201, ulangi = 409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/users/{{user_id}}/collection",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"media_id\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Hapus dari koleksi (200)",
           "request": {
             "method": "DELETE",
             "header": [
@@ -450,26 +739,51 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{base_url}}/media/999",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "media",
-                "999"
+            "url": "{{base_url}}/users/{{user_id}}/collection/1",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
               ]
-            },
-            "description": ""
+            }
           }
         }
       ]
     },
     {
-      "name": "3. Pengguna & Koleksi - Happy path",
+      "name": "5. Logout",
       "item": [
         {
-          "name": "GET semua pengguna (200)",
+          "name": "Logout user (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/logout",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Token lama ditolak (401)",
           "request": {
             "method": "GET",
             "header": [
@@ -478,372 +792,17 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{base_url}}/users",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users"
-              ]
-            },
-            "description": ""
-          }
-        },
-        {
-          "name": "POST buat pengguna (201)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/users",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users"
-              ]
-            },
+            "url": "{{base_url}}/me",
             "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Rani\",\n  \"email\": \"rani@flipplay.test\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
                 }
-              }
-            }
-          }
-        },
-        {
-          "name": "GET detail pengguna + koleksi (200)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/users/1",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users",
-                "1"
               ]
-            },
-            "description": ""
-          }
-        },
-        {
-          "name": "GET koleksi Alif (200)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/users/1/collection",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users",
-                "1",
-                "collection"
-              ]
-            },
-            "description": ""
-          }
-        },
-        {
-          "name": "POST tambah media ke koleksi Zaaa (201)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/users/2/collection",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users",
-                "2",
-                "collection"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"media_id\": 3\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "DELETE hapus media dari koleksi Zaaa (200)",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/users/2/collection/3",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users",
-                "2",
-                "collection",
-                "3"
-              ]
-            },
-            "description": ""
-          }
-        }
-      ]
-    },
-    {
-      "name": "4. Pengguna & Koleksi - Failure path",
-      "item": [
-        {
-          "name": "POST media yang sama 2x (409) - jalankan 2x",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/users/1/collection",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users",
-                "1",
-                "collection"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"media_id\": 1\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "POST media_id tidak ada (422)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/users/1/collection",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users",
-                "1",
-                "collection"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"media_id\": 999\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "POST tanpa body (422)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/users/1/collection",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users",
-                "1",
-                "collection"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "POST user tidak ada (404)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/users/999/collection",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users",
-                "999",
-                "collection"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"media_id\": 1\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "DELETE media tidak ada di koleksi (404)",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/users/1/collection/2",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users",
-                "1",
-                "collection",
-                "2"
-              ]
-            },
-            "description": ""
-          }
-        },
-        {
-          "name": "POST email duplikat (422)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/users",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Dobel\",\n  \"email\": \"alif@flipplay.test\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           }
         }

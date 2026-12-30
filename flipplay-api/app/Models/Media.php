@@ -15,7 +15,7 @@ class Media extends Model
     // Eksplisit supaya tidak bergantung pada pluralisasi otomatis ("media" sudah bentuk jamak)
     protected $table = 'media';
 
-    protected $fillable = ['title', 'type', 'score', 'genres', 'length'];
+    protected $fillable = ['title', 'type', 'score', 'genres', 'length', 'thumbnail'];
 
     protected function casts(): array
     {

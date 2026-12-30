@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creator Studio - FlipPlay</title>
+  <link rel="stylesheet" href="/src/style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <header>
+    <a class="logo" href="/">FlipPlay</a>
+    <nav id="nav"></nav>
+  </header>
+  <main>
+    <p id="guard" class="message" hidden></p>
+    <div id="studio-content" hidden>
+      <form id="media-form" class="box" novalidate>
+        <h2 id="form-title">Tambah Konten</h2>
+        <p id="status" class="message" hidden></p>
+        <label>Judul <input name="title"></label>
+        <small data-error="title"></small>
+        <label>Tipe
+          <select name="type">
+            <option value="">Pilih tipe</option>
+            <option>Anime</option>
+            <option>Manga</option>
+          </select>
+        </label>
+        <small data-error="type"></small>
+        <label>Skor (0-10) <input name="score" type="number" step="0.01"></label>
+        <small data-error="score"></small>
+        <label>Genre (pisahkan dengan koma) <input name="genres" placeholder="Action, Drama"></label>
+        <small data-error="genres"></small>
+        <label>Jumlah episode/chapter <input name="length" type="number"></label>
+        <small data-error="length"></small>
+        <label>Cover (jpg/png/webp, maks 2 MB) <input name="thumbnail" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <small data-error="thumbnail"></small>
+        <button type="submit">Simpan</button>
+        <button type="button" id="cancel-edit" hidden>Batal edit</button>
+      </form>
+      <h2>Konten FlipPlay</h2>
+      <p id="list-status" class="message" hidden></p>
+      <section id="media-list" class="grid"></section>
+    </div>
+  </main>
+  <script type="module" src="/src/pages/studio.js"></script>
+</body>
+</html>

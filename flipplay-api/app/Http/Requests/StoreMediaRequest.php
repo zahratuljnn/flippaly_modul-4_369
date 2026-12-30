@@ -29,12 +29,15 @@ class StoreMediaRequest extends FormRequest
         $uniqueTitle = Rule::unique('media', 'title')->ignore($this->route('media'));
 
         return [
-            'title'    => [$presence, 'string', 'max:255', $uniqueTitle],
-            'type'     => [$presence, Rule::in(['Anime', 'Manga'])],
-            'score'    => ['nullable', 'numeric', 'between:0,10'],
-            'genres'   => [$presence, 'array', 'min:1'],
-            'genres.*' => ['string', 'max:50'],
-            'length'   => [$presence, 'integer', 'min:1'],
+            'title'     => [$presence, 'string', 'max:255', $uniqueTitle],
+            'type'      => [$presence, Rule::in(['Anime', 'Manga'])],
+            'score'     => ['nullable', 'numeric', 'between:0,10'],
+            'genres'    => [$presence, 'array', 'min:1'],
+            'genres.*'  => ['string', 'max:50'],
+            'length'    => [$presence, 'integer', 'min:1'],
+
+            // File upload: hanya gambar, maksimal 2 MB (2048 KB)
+            'thumbnail' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 
@@ -51,6 +54,9 @@ class StoreMediaRequest extends FormRequest
             'length.required' => 'Jumlah episode/chapter wajib diisi.',
             'length.integer'  => 'Jumlah episode/chapter harus berupa angka bulat.',
             'length.min'      => 'Jumlah episode/chapter minimal 1.',
+            'thumbnail.image' => 'Thumbnail harus berupa gambar.',
+            'thumbnail.mimes' => 'Thumbnail harus berformat jpg, jpeg, png, atau webp.',
+            'thumbnail.max'   => 'Ukuran thumbnail maksimal 2 MB.',
         ];
     }
 }

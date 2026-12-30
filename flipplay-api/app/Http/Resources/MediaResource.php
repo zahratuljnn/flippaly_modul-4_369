@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 class MediaResource extends JsonResource
 {
@@ -17,6 +18,9 @@ class MediaResource extends JsonResource
             'genres'       => $this->genres,
             'length'       => $this->length,
             'length_label' => $this->length_label, // accessor: "28 eps" / "364 ch"
+
+            'thumbnail_path' => $this->thumbnail,
+            'thumbnail_url'  => $this->thumbnail ? Storage::disk('public')->url($this->thumbnail) : null,
 
             // Hanya muncul kalau relasi/count-nya dimuat (with / load / withCount)
             'users_count'  => $this->whenCounted('users'),

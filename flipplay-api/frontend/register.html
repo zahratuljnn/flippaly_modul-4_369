@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - FlipPlay</title>
+  <link rel="stylesheet" href="/src/style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <header>
+    <a class="logo" href="/">FlipPlay</a>
+    <nav id="nav"></nav>
+  </header>
+  <main>
+    <form id="register-form" class="box" novalidate>
+      <h1>Register</h1>
+      <p id="status" class="message" hidden></p>
+      <label>Nama <input name="name" autocomplete="name"></label>
+      <small data-error="name"></small>
+      <label>Email <input type="email" name="email" autocomplete="email"></label>
+      <small data-error="email"></small>
+      <label>Password (min. 8 karakter) <input type="password" name="password" autocomplete="new-password"></label>
+      <small data-error="password"></small>
+      <button type="submit">Daftar</button>
+      <p>Sudah punya akun? <a href="/login.html">Login</a></p>
+    </form>
+  </main>
+  <script type="module" src="/src/pages/register.js"></script>
+</body>
+</html>
